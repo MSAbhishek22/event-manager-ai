@@ -1,0 +1,35 @@
+import {readFileSync} from 'fs';
+const html = readFileSync('index.html','utf8');
+const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+globalThis.localStorage = { _:{}, getItem(k){return this._[k]||null}, setItem(k,v){this._[k]=v} };
+const els = {pInterest:{value:'ai'},pCity:{value:'Delhi NCR'},pSkill:{value:'intermediate'},pBudget:{value:'free'}};
+globalThis.document = { getElementById:id=>els[id]||{value:'',innerHTML:'',textContent:'',hidden:false,classList:{add(){},remove(){}},addEventListener(){},appendChild(){},querySelector(){return null}}, addEventListener(){}, body:{addEventListener(){}} };
+// expose internals
+const testCode = script + `
+;globalThis.__t = {EVENTS, scoreEvent, register, cancel, answerFromDataset, state, whyText};`;
+eval(testCode);
+const {EVENTS, scoreEvent, register, cancel, answerFromDataset, state} = globalThis.__t;
+let pass=0, fail=0;
+const check=(name,cond)=>{ cond?pass++:fail++; console.log((cond?'PASS':'FAIL')+' '+name); };
+check('dataset >=15 events', EVENTS.length>=15);
+check('all events have date/city/cost', EVENTS.every(e=>e.date&&e.city&&typeof e.cost==='number'));
+const p={interest:'ai',city:'Delhi NCR',skill:'intermediate',budget:'free'};
+const devfest=EVENTS.find(e=>e.id==='e01');
+const s=scoreEvent(devfest,p);
+check('DevFest high score for AI/Delhi/free profile (>80)', s.score>80);
+check('score has reasons', s.reasons.length>=3);
+const paid=EVENTS.find(e=>e.id==='e05');
+check('paid event penalised under free budget', scoreEvent(paid,p).score < s.score);
+const before=state.seats['e02'];
+check('register ok', register('e02').ok===true);
+check('seat decremented', state.seats['e02']===before-1);
+check('double register blocked', register('e02').ok===false);
+check('cancel ok', cancel('e02').ok===true);
+check('seat restored', state.seats['e02']===before);
+check('cancel unregistered blocked', cancel('e02').ok===false);
+check('assistant free AI answer mentions event', /DevFest|GenAI|Prompt/.test(answerFromDataset('free AI events')));
+check('assistant register intent works', /Registered/.test(answerFromDataset('register me for DevFest')));
+check('assistant my plan lists DevFest', /DevFest/.test(answerFromDataset('my plan')));
+check('assistant cancel intent works', /Cancelled/.test(answerFromDataset('cancel DevFest')));
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail?1:0);

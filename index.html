@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Event Manager AI — Find, plan and never miss a tech event</title>
+<meta name="description" content="An AI-powered event manager assistant for tech communities: discover events, get explained recommendations, register, and plan your attendance.">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111830; --card:#161f3d; --card2:#1b2750;
+  --ink:#f2f5ff; --muted:#a9b4d8; --line:#2a3766;
+  --accent:#ffb020; --accent2:#38e1c6; --accent3:#ff5d8f;
+  --good:#3ddc84; --warn:#ffb020; --bad:#ff6b6b;
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1200px 600px at 85% -10%,#24306b 0%,transparent 55%),radial-gradient(900px 500px at -10% 20%,#123a3a 0%,transparent 50%),var(--bg);color:var(--ink);line-height:1.55}
+a{color:var(--accent2)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:18px;padding:14px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:1.15rem;letter-spacing:.3px}
+.logo span{color:var(--accent)}
+.nav nav{display:flex;gap:16px;margin-left:auto;flex-wrap:wrap}
+.nav nav a{color:var(--muted);text-decoration:none;font-weight:600;font-size:.95rem}
+.nav nav a:hover{color:var(--ink)}
+.pill{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700}
+.pill b{color:var(--accent)}
+.hero{padding:56px 0 30px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.kicker{color:var(--accent2);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(2rem,4.6vw,3.2rem);line-height:1.12;margin:10px 0 14px}
+h1 .hl{color:var(--accent)}
+.lede{color:var(--muted);font-size:1.08rem;max-width:56ch}
+.hero-cta{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+.btn{border:0;cursor:pointer;font-weight:800;border-radius:12px;padding:12px 20px;font-size:.98rem;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--accent2);outline-offset:2px}
+.btn-primary{background:var(--accent);color:#1a1200;box-shadow:0 8px 24px rgba(255,176,32,.28)}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.stats{display:flex;gap:26px;margin-top:28px;flex-wrap:wrap}
+.stat b{font-size:1.5rem;display:block}
+.stat span{color:var(--muted);font-size:.85rem}
+/* timeline visual */
+.timeline{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.timeline h3{font-size:.95rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.tl-row{display:grid;grid-template-columns:64px 14px 1fr;gap:10px;align-items:start;padding:7px 0}
+.tl-date{font-weight:800;color:var(--accent);font-size:.9rem;text-align:right}
+.tl-dot{width:12px;height:12px;border-radius:50%;background:var(--accent2);margin-top:5px;box-shadow:0 0 0 4px rgba(56,225,198,.18)}
+.tl-dot.paid{background:var(--accent3);box-shadow:0 0 0 4px rgba(255,93,143,.18)}
+.tl-what b{display:block;font-size:.95rem}
+.tl-what span{color:var(--muted);font-size:.85rem}
+section{padding:34px 0}
+h2{font-size:1.6rem;margin-bottom:6px}
+.sub{color:var(--muted);margin-bottom:20px;max-width:70ch}
+/* controls */
+.controls{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px}
+@media(max-width:860px){.controls{grid-template-columns:1fr 1fr}}
+.controls label{font-size:.8rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:6px}
+.controls input,.controls select{width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:.95rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{border:1px solid var(--line);background:var(--bg2);color:var(--muted);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700;font-size:.88rem}
+.chip[aria-pressed="true"]{background:var(--accent);color:#1a1200;border-color:var(--accent)}
+/* profile */
+.profile{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:860px){.profile{grid-template-columns:1fr 1fr}}
+.profile .box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.profile label{font-size:.8rem;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:8px}
+.profile select{width:100%;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:10px}
+.card h3{font-size:1.08rem;line-height:1.3}
+.meta{color:var(--muted);font-size:.9rem;display:flex;flex-direction:column;gap:2px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:rgba(56,225,198,.12);color:var(--accent2);border:1px solid rgba(56,225,198,.35);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}
+.tag.level{background:rgba(255,176,32,.12);color:var(--accent);border-color:rgba(255,176,32,.4)}
+.tag.cost-free{background:rgba(61,220,132,.12);color:var(--good);border-color:rgba(61,220,132,.4)}
+.tag.cost-paid{background:rgba(255,93,143,.12);color:var(--accent3);border-color:rgba(255,93,143,.4)}
+.score{display:flex;align-items:center;gap:10px}
+.score .bar{flex:1;height:8px;background:var(--bg2);border-radius:99px;overflow:hidden}
+.score .fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px}
+.score b{color:var(--accent);min-width:52px;text-align:right}
+.why{background:rgba(255,176,32,.08);border:1px dashed rgba(255,176,32,.45);border-radius:12px;padding:10px 12px;font-size:.88rem;color:#ffe1a8}
+.seats{font-size:.88rem;color:var(--muted)}
+.seats b{color:var(--ink)}
+.card .actions{display:flex;gap:10px;margin-top:auto}
+.card .actions .btn{flex:1;padding:11px 10px}
+.btn-reg{background:var(--accent2);color:#04231d}
+.btn-cancel{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted)}
+/* plan */
+.plan-list{display:flex;flex-direction:column;gap:12px}
+.plan-item{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;flex-wrap:wrap}
+.plan-item .when{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 14px;text-align:center;min-width:86px}
+.plan-item .when b{display:block;color:var(--accent);font-size:1.05rem}
+.plan-item .when span{color:var(--muted);font-size:.8rem}
+.plan-item .what{flex:1;min-width:200px}
+.plan-item .what span{color:var(--muted);font-size:.9rem;display:block}
+.reminder{font-size:.88rem;color:var(--accent2);font-weight:700}
+/* chat */
+.chat-shell{display:grid;grid-template-columns:1fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.chat-log{padding:18px;display:flex;flex-direction:column;gap:12px;max-height:420px;overflow:auto}
+.msg{max-width:82%;padding:11px 14px;border-radius:14px;font-size:.95rem;white-space:pre-wrap}
+.msg.bot{background:var(--bg2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--accent);color:#1a1200;align-self:flex-end;border-bottom-right-radius:4px;font-weight:600}
+.chat-row{display:flex;gap:10px;padding:14px;border-top:1px solid var(--line);flex-wrap:wrap}
+.chat-row input{flex:1;min-width:220px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px}
+.suggest{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 14px}
+.key-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.key-row input{flex:1;min-width:240px;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+.note{color:var(--muted);font-size:.88rem}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);max-width:560px;width:calc(100% - 40px);padding:26px}
+dialog::backdrop{background:rgba(4,6,16,.7)}
+dialog h3{font-size:1.3rem;margin-bottom:10px}
+dialog .meta{margin-bottom:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent2);color:#04231d;font-weight:800;padding:13px 22px;border-radius:12px;transition:transform .25s;z-index:99;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">Event<span>Manager</span> AI</div>
+    <span class="pill" id="planPill">My plan: <b>0 events</b></span>
+    <nav>
+      <a href="#discover">Discover</a>
+      <a href="#recommended">For you</a>
+      <a href="#plan">My plan</a>
+      <a href="#assistant">Assistant</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO: problem -> solution -> outcome -->
+  <div class="hero">
+    <div>
+      <p class="kicker">For tech communities</p>
+      <h1>Too many events. <span class="hl">One plan that fits you.</span></h1>
+      <p class="lede">Tech events are scattered across ten platforms, so the right one slips past. Event Manager AI reads your interests, city, skill level and free dates, ranks every upcoming event with a clear “why this event” explanation, and keeps your registrations and reminders in one plan.</p>
+      <div class="hero-cta">
+        <a href="#recommended"><button class="btn btn-primary" type="button">See my recommendations</button></a>
+        <a href="#assistant"><button class="btn btn-ghost" type="button">Ask the assistant</button></a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statEvents">–</b><span>upcoming events tracked</span></div>
+        <div class="stat"><b id="statFree">–</b><span>free to attend</span></div>
+        <div class="stat"><b id="statCities">–</b><span>cities + online</span></div>
+      </div>
+    </div>
+    <aside class="timeline" aria-label="Next events timeline">
+      <h3>Coming up next</h3>
+      <div id="timeline"></div>
+    </aside>
+  </div>
+
+  <!-- PROFILE -->
+  <section id="profile">
+    <h2>Your profile drives the ranking</h2>
+    <p class="sub">Change anything here and every recommendation score — and its explanation — updates instantly.</p>
+    <div class="profile">
+      <div class="box"><label for="pInterest">Main interest</label>
+        <select id="pInterest">
+          <option value="ai">AI / Machine Learning</option>
+          <option value="web">Web Development</option>
+          <option value="data">Data Science</option>
+          <option value="cloud">Cloud / DevOps</option>
+          <option value="security">Cybersecurity</option>
+          <option value="mobile">Mobile</option>
+          <option value="design">Design / Product</option>
+          <option value="opensource">Open Source</option>
+        </select></div>
+      <div class="box"><label for="pCity">Home city</label>
+        <select id="pCity">
+          <option>Online</option><option>Delhi NCR</option><option>Bengaluru</option>
+          <option>Mumbai</option><option>Pune</option><option>Hyderabad</option>
+          <option>Chennai</option><option>Meerut</option>
+        </select></div>
+      <div class="box"><label for="pSkill">Skill level</label>
+        <select id="pSkill">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="all">Any level</option>
+        </select></div>
+      <div class="box"><label for="pBudget">Budget</label>
+        <select id="pBudget">
+          <option value="free">Free only</option>
+          <option value="any" selected>Free or paid</option>
+        </select></div>
+    </div>
+  </section>
+
+  <!-- DISCOVER -->
+  <section id="discover">
+    <h2>Discover events</h2>
+    <p class="sub">Search and filter the full catalogue. Every card shows seats left, cost, and a match score for your profile.</p>
+    <div class="controls">
+      <div><label for="q">Search</label><input id="q" type="search" placeholder="Try “hackathon”, “LLM”, “React”…"></div>
+      <div><label for="fCity">Location</label>
+        <select id="fCity"><option value="">All locations</option></select></div>
+      <div><label for="fWhen">When</label>
+        <select id="fWhen">
+          <option value="">Any date</option>
+          <option value="7">Next 7 days</option>
+          <option value="14">Next 14 days</option>
+          <option value="30">Next 30 days</option>
+          <option value="weekend">Weekends only</option>
+        </select></div>
+      <div><label for="fSkill">Skill level</label>
+        <select id="fSkill">
+          <option value="">All levels</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="all">Open to all</option>
+        </select></div>
+    </div>
+    <div class="chips" id="topicChips" aria-label="Filter by topic"></div>
+    <p class="note" id="resultCount" style="margin:16px 0"></p>
+    <div class="grid" id="eventGrid"></div>
+    <div class="empty" id="noResults" hidden>No events match those filters. Try widening the date range or clearing a topic.</div>
+  </section>
+
+  <!-- RECOMMENDED -->
+  <section id="recommended">
+    <h2>Recommended for you</h2>
+    <p class="sub">Ranked by interest match, location, skill fit, budget and how soon it starts. The dashed box on each card explains the score in plain words — no black box.</p>
+    <div class="grid" id="recoGrid"></div>
+  </section>
+
+  <!-- MY PLAN -->
+  <section id="plan">
+    <h2>My plan &amp; reminders</h2>
+    <p class="sub">Events you register for land here with a reminder schedule. Cancel any time — the seat goes back to the pool.</p>
+    <div class="plan-list" id="planList"></div>
+    <div class="empty" id="planEmpty">Nothing planned yet. Register for an event above and it will appear here with reminders.</div>
+  </section>
+
+  <!-- ASSISTANT -->
+  <section id="assistant">
+    <h2>Ask the assistant</h2>
+    <p class="sub">The assistant answers from the event dataset on this page — try “free AI events in Bengaluru”, “what is on this weekend”, or “recommend something for a beginner”. It can also register or cancel for you: say “register me for DevFest”.</p>
+    <div class="chat-shell">
+      <div class="chat-log" id="chatLog" aria-live="polite"></div>
+      <div class="suggest" id="suggestRow"></div>
+      <div class="chat-row">
+        <input id="chatInput" type="text" placeholder="Ask about events, or say “register me for …”" aria-label="Ask the assistant">
+        <button class="btn btn-primary" id="chatSend" type="button">Send</button>
+      </div>
+    </div>
+    <div class="key-row">
+      <input id="geminiKey" type="password" placeholder="Optional: paste a Gemini API key for AI-written answers (page-only, never stored)" aria-label="Optional Gemini API key">
+      <span class="note" id="keyState">No key: answers use built-in dataset retrieval.</span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>Event Manager AI</b> — built for PromptWars × Syntax Squad, problem statement “event manager ai”.</p>
+    <p>Dataset note: events shown are a curated sample catalogue for December 2026 – January 2027 (India + online), assembled for this demo. Dates, seats and prices are illustrative — always confirm on the organiser’s page before travelling. Registrations here are stored only in your browser.</p>
+  </div>
+</footer>
+
+<dialog id="detailDialog" aria-label="Event details"></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============ DATASET: curated sample catalogue, Dec 2026 - Jan 2027 ============ */
+const EVENTS = [
+ {id:"e01",name:"DevFest Delhi NCR 2026",date:"2026-12-13",time:"09:00",city:"Delhi NCR",venue:"Talkatora Stadium, New Delhi",topics:["ai","web","mobile"],level:"all",cost:0,seats:420,desc:"Google Developer Groups flagship day: Gemini and Android talks, hands-on codelabs, and a community showcase. Good first big conference for students.",host:"GDG New Delhi"},
+ {id:"e02",name:"GenAI Builders Meetup — Bengaluru",date:"2026-12-14",time:"10:00",city:"Bengaluru",venue:"WeWork Galaxy, Residency Road",topics:["ai"],level:"intermediate",cost:0,seats:60,desc:"Lightning talks on LLM agents, RAG in production, and evals. Bring a demo; the last hour is open-mic builds.",host:"GenAI Bengaluru"},
+ {id:"e03",name:"React India Community Day (Online)",date:"2026-12-15",time:"18:30",city:"Online",venue:"YouTube Live + Discord",topics:["web"],level:"intermediate",cost:0,seats:900,desc:"Server components, the new compiler, and performance budgets — three talks and a live code review of community PRs.",host:"React India"},
+ {id:"e04",name:"HackOdisha Community Hackathon",date:"2026-12-12",time:"09:00",city:"Online",venue:"Devfolio + Discord",topics:["ai","web","opensource"],level:"all",cost:0,seats:300,desc:"36-hour online hackathon, solo friendly, tracks for AI, health and open source. Mentors on call through the night.",host:"HackOdisha"},
+ {id:"e05",name:"Data Science Summit Mumbai",date:"2026-12-18",time:"09:30",city:"Mumbai",venue:"NESCO, Goregaon",topics:["data","ai"],level:"advanced",cost:2999,seats:180,desc:"Two-track summit on forecasting, experimentation platforms and MLOps at scale. Paid pass includes workshops and lunch.",host:"DS Summit"},
+ {id:"e06",name:"Cloud Native Pune Meetup",date:"2026-12-19",time:"11:00",city:"Pune",venue:"Thoughtworks, Yerawada",topics:["cloud","opensource"],level:"intermediate",cost:0,seats:80,desc:"Kubernetes cost tuning and platform engineering stories from local teams, plus a hands-on Argo CD session.",host:"CNCF Pune"},
+ {id:"e07",name:"CyberSec Bootcamp for Beginners",date:"2026-12-20",time:"10:00",city:"Online",venue:"Zoom",topics:["security"],level:"beginner",cost:499,seats:250,desc:"A one-day, no-prerequisite bootcamp: how attacks actually work, setting up a safe lab, and your first CTF walkthrough.",host:"Null Community"},
+ {id:"e08",name:"AI Product Design Jam",date:"2026-12-21",time:"10:00",city:"Bengaluru",venue:"Indiranagar Social",topics:["design","ai"],level:"all",cost:799,seats:45,desc:"Designers and PMs prototype AI features in teams of four, then pitch to a panel. Ticket covers materials and lunch.",host:"DesignUp Community"},
+ {id:"e09",name:"Flutter Forward Watch Party — Hyderabad",date:"2026-12-22",time:"17:00",city:"Hyderabad",venue:"T-Hub, Raidurg",topics:["mobile","web"],level:"beginner",cost:0,seats:120,desc:"Watch the Flutter keynote together, then build the sample app with local mentors. Laptops required, beginners welcome.",host:"Flutter Hyderabad"},
+ {id:"e10",name:"Open Source Winter Sprint",date:"2026-12-27",time:"09:00",city:"Online",venue:"GitHub + Discord",topics:["opensource","web"],level:"beginner",cost:0,seats:500,desc:"A guided contribution weekend: curated good-first-issues, maintainer office hours, and a demo day for merged PRs.",host:"FOSS United"},
+ {id:"e11",name:"LLM Evals Masterclass",date:"2027-01-08",time:"16:00",city:"Online",venue:"Zoom",topics:["ai","data"],level:"advanced",cost:1499,seats:100,desc:"Deep dive into evaluating LLM products: golden datasets, judge models, regression gates in CI. Includes templates.",host:"AI Engineers India"},
+ {id:"e12",name:"Chennai JS Meetup — January Edition",date:"2027-01-10",time:"10:30",city:"Chennai",venue:"Kissflow HQ, Perungudi",topics:["web"],level:"all",cost:0,seats:90,desc:"Monthly JavaScript meetup: signals deep-dive, a testing-library clinic, and community lightning talks.",host:"Chennai JS"},
+ {id:"e13",name:"Meerut Student Developers Meetup",date:"2027-01-11",time:"11:00",city:"Meerut",venue:"MIET Campus, Meerut",topics:["web","ai"],level:"beginner",cost:0,seats:150,desc:"Student-run meetup on building your first hackathon project, Git and GitHub basics, and a showcase of campus projects.",host:"Student Devs Meerut"},
+ {id:"e14",name:"DevOps Days India (Online)",date:"2027-01-15",time:"09:00",city:"Online",venue:"Hopin",topics:["cloud"],level:"intermediate",cost:999,seats:400,desc:"Two days of DevOps talks and open spaces: incident reviews, platform teams, and observability on a budget.",host:"DevOps Days"},
+ {id:"e15",name:"Women in ML Symposium",date:"2027-01-17",time:"09:00",city:"Bengaluru",venue:"IISc, Bengaluru",topics:["ai","data"],level:"intermediate",cost:0,seats:200,desc:"Research talks and career panels from women in machine learning, with a poster session for student work.",host:"WiML India"},
+ {id:"e16",name:"Mobile Dev Summit — Delhi",date:"2027-01-18",time:"09:30",city:"Delhi NCR",venue:"India Habitat Centre",topics:["mobile"],level:"intermediate",cost:1999,seats:160,desc:"Android and iOS tracks: on-device AI, app performance, and release engineering. Paid pass, student discount at venue.",host:"Mobile Dev Summit"},
+ {id:"e17",name:"Prompt Engineering for Everyone",date:"2027-01-20",time:"19:00",city:"Online",venue:"Google Meet",topics:["ai","design"],level:"beginner",cost:0,seats:1000,desc:"A friendly evening session on getting reliable results from AI tools for study, work and side projects. No code needed.",host:"AI for Everyone"},
+ {id:"e18",name:"Security BSides Mumbai",date:"2027-01-24",time:"09:00",city:"Mumbai",venue:"VJTI, Matunga",topics:["security"],level:"advanced",cost:1500,seats:220,desc:"Community security conference: red-team stories, hardware hacking village, and a capture-the-flag running all day.",host:"BSides Mumbai"}
+];
+const TOPIC_LABEL = {ai:"AI / ML",web:"Web Dev",data:"Data Science",cloud:"Cloud / DevOps",security:"Cybersecurity",mobile:"Mobile",design:"Design / Product",opensource:"Open Source"};
+const LEVEL_LABEL = {beginner:"Beginner",intermediate:"Intermediate",advanced:"Advanced",all:"All levels"};
+const TODAY = new Date("2026-12-09T10:00:00+05:30");
+
+/* ============ STATE ============ */
+const state = {
+  registered: new Set(JSON.parse(localStorage.getItem("emai_registered")||"[]")),
+  seats: Object.fromEntries(EVENTS.map(e=>[e.id,e.seats])),
+  topicFilter: new Set()
+};
+function save(){ localStorage.setItem("emai_registered", JSON.stringify([...state.registered])); }
+const $ = id => document.getElementById(id);
+const fmtDate = iso => new Date(iso+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+const daysUntil = iso => Math.round((new Date(iso+"T00:00:00") - new Date(TODAY.toDateString()))/86400000);
+const costLabel = c => c===0 ? "Free" : "₹"+c.toLocaleString("en-IN");
+
+function profile(){
+  return { interest:$("pInterest").value, city:$("pCity").value, skill:$("pSkill").value, budget:$("pBudget").value };
+}
+
+/* ============ RECOMMENDATION ENGINE (explainable) ============ */
+function scoreEvent(ev, p){
+  let score = 0; const reasons = [];
+  if(ev.topics.includes(p.interest)){ score+=40; reasons.push("matches your interest in "+TOPIC_LABEL[p.interest]); }
+  else if(ev.topics.length){ score+=8; }
+  if(ev.city===p.city){ score+=25; reasons.push(p.city==="Online" ? "runs online, so no travel" : "is in your city ("+p.city+")"); }
+  else if(ev.city==="Online"){ score+=15; reasons.push("is online, so you can join from anywhere"); }
+  if(p.skill==="all" || ev.level==="all" || ev.level===p.skill){ score+=20; reasons.push("fits your "+(p.skill==="all"?"":p.skill+" ")+"level"); }
+  else { score+=4; reasons.push("is aimed at "+LEVEL_LABEL[ev.level].toLowerCase()+" level, a stretch from yours"); }
+  if(ev.cost===0){ score+=10; reasons.push("is free to attend"); }
+  else if(p.budget==="free"){ score-=25; reasons.push("costs "+costLabel(ev.cost)+", over your free-only budget"); }
+  else { score+=3; reasons.push("is a paid event ("+costLabel(ev.cost)+")"); }
+  const d = daysUntil(ev.date);
+  if(d>=0 && d<=14){ score+=5; reasons.push("starts in "+d+" day"+(d===1?"":"s")+", soon enough to plan"); }
+  return { score: Math.max(0, Math.min(100, score)), reasons };
+}
+function whyText(ev,p){
+  const {reasons} = scoreEvent(ev,p);
+  if(!reasons.length) return "A general pick from the catalogue.";
+  return "Why this event: it " + reasons.join(", ") + ".";
+}
+
+/* ============ REGISTRATION ============ */
+function register(id){
+  const ev = EVENTS.find(e=>e.id===id);
+  if(state.registered.has(id)) return {ok:false,msg:"You are already registered for "+ev.name+"."};
+  if(state.seats[id]<=0) return {ok:false,msg:ev.name+" is sold out."};
+  state.registered.add(id); state.seats[id]--; save(); renderAll();
+  return {ok:true,msg:"Registered for "+ev.name+" on "+fmtDate(ev.date)+". Reminders added to your plan."};
+}
+function cancel(id){
+  const ev = EVENTS.find(e=>e.id===id);
+  if(!state.registered.has(id)) return {ok:false,msg:"You are not registered for "+ev.name+"."};
+  state.registered.delete(id); state.seats[id]++; save(); renderAll();
+  return {ok:true,msg:"Cancelled "+ev.name+". Your seat is back in the pool."};
+}
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"),3200);
+}
+
+/* ============ RENDERING ============ */
+function cardHTML(ev,p){
+  const {score} = scoreEvent(ev,p);
+  const reg = state.registered.has(ev.id);
+  const soldOut = state.seats[ev.id]<=0 && !reg;
+  return `<article class="card">
+    <h3>${ev.name}</h3>
+    <div class="meta">
+      <span>📅 ${fmtDate(ev.date)} · ${ev.time} IST</span>
+      <span>📍 ${ev.venue} (${ev.city})</span>
+      <span>Hosted by ${ev.host}</span>
+    </div>
+    <div class="tags">
+      ${ev.topics.map(t=>`<span class="tag">${TOPIC_LABEL[t]}</span>`).join("")}
+      <span class="tag level">${LEVEL_LABEL[ev.level]}</span>
+      <span class="tag ${ev.cost===0?"cost-free":"cost-paid"}">${costLabel(ev.cost)}</span>
+    </div>
+    <div class="score" aria-label="Match score ${score} percent">
+      <span class="note">Match</span><div class="bar"><div class="fill" style="width:${score}%"></div></div><b>${score}%</b>
+    </div>
+    <p class="why">${whyText(ev,p)}</p>
+    <p class="seats"><b>${state.seats[ev.id]}</b> seats left${reg?' · <b style="color:var(--good)">You are registered ✓</b>':""}</p>
+    <div class="actions">
+      <button class="btn btn-ghost" data-detail="${ev.id}" type="button">Details</button>
+      ${reg
+        ? `<button class="btn btn-cancel" data-cancel="${ev.id}" type="button">Cancel seat</button>`
+        : `<button class="btn btn-reg" data-register="${ev.id}" type="button" ${soldOut?"disabled":""}>${soldOut?"Sold out":"Register"}</button>`}
+    </div>
+  </article>`;
+}
+function filteredEvents(){
+  const q=$("q").value.trim().toLowerCase(), city=$("fCity").value, when=$("fWhen").value, skill=$("fSkill").value;
+  return EVENTS.filter(ev=>{
+    if(q && !(ev.name+" "+ev.desc+" "+ev.city+" "+ev.topics.map(t=>TOPIC_LABEL[t]).join(" ")).toLowerCase().includes(q)) return false;
+    if(city && ev.city!==city) return false;
+    if(skill && ev.level!==skill) return false;
+    if(state.topicFilter.size && !ev.topics.some(t=>state.topicFilter.has(t))) return false;
+    if(when==="weekend"){ const day=new Date(ev.date+"T00:00:00").getDay(); if(day!==0&&day!==6) return false; }
+    else if(when){ const d=daysUntil(ev.date); if(d<0||d>Number(when)) return false; }
+    return true;
+  }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+function renderDiscover(){
+  const p=profile(), list=filteredEvents();
+  $("eventGrid").innerHTML=list.map(ev=>cardHTML(ev,p)).join("");
+  $("noResults").hidden=list.length>0;
+  $("resultCount").textContent=list.length+" of "+EVENTS.length+" events shown, sorted by date.";
+}
+function renderReco(){
+  const p=profile();
+  const top=[...EVENTS].map(ev=>({ev,s:scoreEvent(ev,p).score}))
+    .sort((a,b)=>b.s-a.s || a.ev.date.localeCompare(b.ev.date)).slice(0,6);
+  $("recoGrid").innerHTML=top.map(({ev})=>cardHTML(ev,p)).join("");
+}
+function renderPlan(){
+  const mine=EVENTS.filter(e=>state.registered.has(e.id)).sort((a,b)=>a.date.localeCompare(b.date));
+  $("planPill").innerHTML="My plan: <b>"+mine.length+" event"+(mine.length===1?"":"s")+"</b>";
+  $("planEmpty").hidden=mine.length>0;
+  $("planList").innerHTML=mine.map(ev=>{
+    const d=daysUntil(ev.date);
+    const rem = d>7 ? "Reminders: 7 days before, 1 day before, morning of the event"
+      : d>1 ? "Reminders: 1 day before, morning of the event"
+      : d===1 ? "Reminder: tomorrow morning — pack tonight"
+      : d===0 ? "Today! Reminder set for 1 hour before start"
+      : "Event date has passed";
+    return `<div class="plan-item">
+      <div class="when"><b>${new Date(ev.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</b><span>${ev.time} IST</span></div>
+      <div class="what"><b>${ev.name}</b><span>${ev.venue} (${ev.city}) · ${costLabel(ev.cost)} · ${d>=0?"in "+d+" day"+(d===1?"":"s"):"past"}</span>
+      <span class="reminder">🔔 ${rem}</span></div>
+      <button class="btn btn-cancel" data-cancel="${ev.id}" type="button">Cancel</button>
+    </div>`;
+  }).join("");
+}
+function renderTimeline(){
+  const next=[...EVENTS].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  $("timeline").innerHTML=next.map(ev=>`<div class="tl-row">
+    <div class="tl-date">${new Date(ev.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div>
+    <div class="tl-dot ${ev.cost>0?"paid":""}"></div>
+    <div class="tl-what"><b>${ev.name}</b><span>${ev.city} · ${costLabel(ev.cost)} · ${LEVEL_LABEL[ev.level]}</span></div>
+  </div>`).join("");
+}
+function renderStats(){
+  $("statEvents").textContent=EVENTS.length;
+  $("statFree").textContent=EVENTS.filter(e=>e.cost===0).length;
+  $("statCities").textContent=new Set(EVENTS.map(e=>e.city)).size;
+}
+function renderAll(){ renderDiscover(); renderReco(); renderPlan(); }
+
+/* detail dialog */
+function openDetail(id){
+  const ev=EVENTS.find(e=>e.id===id), p=profile(), {score}=scoreEvent(ev,p);
+  const reg=state.registered.has(id);
+  const dlg=$("detailDialog");
+  dlg.innerHTML=`<h3>${ev.name}</h3>
+    <div class="meta">
+      <span>📅 ${fmtDate(ev.date)} at ${ev.time} IST (${daysUntil(ev.date)} days away)</span>
+      <span>📍 ${ev.venue}, ${ev.city}</span>
+      <span>Hosted by ${ev.host} · ${LEVEL_LABEL[ev.level]} · ${costLabel(ev.cost)}</span>
+      <span>${state.seats[id]} seats left · ${score}% match for your profile</span>
+    </div>
+    <p style="margin-bottom:12px">${ev.desc}</p>
+    <p class="why" style="margin-bottom:16px">${whyText(ev,p)}</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      ${reg?`<button class="btn btn-cancel" data-cancel="${id}" type="button">Cancel my seat</button>`
+           :`<button class="btn btn-reg" data-register="${id}" type="button">Register for this event</button>`}
+      <button class="btn btn-ghost" id="dlgClose" type="button">Close</button>
+    </div>`;
+  dlg.showModal();
+  $("dlgClose").onclick=()=>dlg.close();
+}
+
+/* ============ ASSISTANT (dataset retrieval + optional Gemini) ============ */
+function addMsg(text,who){
+  const div=document.createElement("div");
+  div.className="msg "+who; div.textContent=text;
+  $("chatLog").appendChild(div);
+  $("chatLog").scrollTop=$("chatLog").scrollHeight;
+}
+function findEventByText(text){
+  const t=text.toLowerCase();
+  return EVENTS.find(ev=>t.includes(ev.name.toLowerCase().split("—")[0].trim().toLowerCase()))
+      || EVENTS.find(ev=>ev.name.toLowerCase().split(/[\s—-]+/).filter(w=>w.length>4).some(w=>t.includes(w)));
+}
+function answerFromDataset(question){
+  const t=question.toLowerCase(), p=profile();
+  // register / cancel intents
+  if(/\b(register|book|sign me up|join)\b/.test(t)){
+    const ev=findEventByText(t);
+    if(ev) return register(ev.id).msg;
+    return "Tell me which event to register you for — for example “register me for DevFest”.";
+  }
+  if(/\b(cancel|unregister|drop)\b/.test(t)){
+    const ev=findEventByText(t);
+    if(ev) return cancel(ev.id).msg;
+    return "Tell me which registration to cancel — for example “cancel DevFest”.";
+  }
+  if(/\b(my plan|registered|reminders?)\b/.test(t)){
+    const mine=EVENTS.filter(e=>state.registered.has(e.id));
+    if(!mine.length) return "Your plan is empty right now. Ask me to recommend something, or register from any event card.";
+    return "Your plan:\n"+mine.map(e=>"• "+e.name+" — "+fmtDate(e.date)+", "+e.city+" (reminder 1 day before)").join("\n");
+  }
+  // filtered discovery
+  let list=[...EVENTS];
+  const notes=[];
+  for(const [key,label] of Object.entries(TOPIC_LABEL)){
+    if(t.includes(label.toLowerCase().split(" ")[0]) || t.includes(key)){ list=list.filter(e=>e.topics.includes(key)); notes.push(label); break; }
+  }
+  for(const city of [...new Set(EVENTS.map(e=>e.city))]){
+    if(t.includes(city.toLowerCase())){ list=list.filter(e=>e.city===city); notes.push(city); break; }
+  }
+  if(/\bfree\b/.test(t)){ list=list.filter(e=>e.cost===0); notes.push("free"); }
+  if(/\bweekend\b/.test(t)){ list=list.filter(e=>{const d=new Date(e.date+"T00:00:00").getDay();return d===0||d===6;}); notes.push("weekend"); }
+  if(/\bbeginner\b/.test(t)){ list=list.filter(e=>e.level==="beginner"||e.level==="all"); notes.push("beginner-friendly"); }
+  if(/\b(recommend|suggest|best|for me)\b/.test(t)){
+    list=[...EVENTS].sort((a,b)=>scoreEvent(b,p).score-scoreEvent(a,p).score).slice(0,3);
+    return "Top picks for your profile:\n"+list.map(e=>"• "+e.name+" ("+scoreEvent(e,p).score+"% match) — "+fmtDate(e.date)+", "+e.city+", "+costLabel(e.cost)+"\n  "+whyText(e,p)).join("\n");
+  }
+  const ev=findEventByText(t);
+  if(ev && /\b(when|where|details|about|cost|price|seats)\b/.test(t)){
+    return ev.name+"\n"+fmtDate(ev.date)+" at "+ev.time+" IST · "+ev.venue+" ("+ev.city+")\n"+LEVEL_LABEL[ev.level]+" · "+costLabel(ev.cost)+" · "+state.seats[ev.id]+" seats left\n"+ev.desc+"\n"+whyText(ev,p);
+  }
+  if(!list.length) return "I could not find events matching that in the catalogue. Try a topic (AI, web, data), a city, or “free events this weekend”.";
+  list.sort((a,b)=>a.date.localeCompare(b.date));
+  return (notes.length?"Events matching "+notes.join(" + ")+":\n":"Upcoming events:\n")
+    + list.slice(0,5).map(e=>"• "+e.name+" — "+fmtDate(e.date)+", "+e.city+", "+costLabel(e.cost)+", "+state.seats[e.id]+" seats left").join("\n")
+    + (list.length>5?"\n…and "+(list.length-5)+" more in the Discover section above.":"");
+}
+async function askAssistant(question){
+  addMsg(question,"me");
+  const key=$("geminiKey").value.trim();
+  if(key){
+    addMsg("Thinking with Gemini…","bot");
+    const placeholder=$("chatLog").lastChild;
+    try{
+      const context=EVENTS.map(e=>`${e.name} | ${e.date} ${e.time} | ${e.city} | ${e.topics.join("/")} | ${e.level} | ${costLabel(e.cost)} | seats ${state.seats[e.id]}`).join("\n");
+      const res=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key="+encodeURIComponent(key),{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({contents:[{parts:[{text:"You are Event Manager AI. Answer ONLY from this event catalogue; if unsure, say so. Keep it short.\nCATALOGUE:\n"+context+"\n\nUser: "+question}]}]})
+      });
+      const data=await res.json();
+      const text=data?.candidates?.[0]?.content?.parts?.map(x=>x.text).join("")||"Gemini returned no answer; here is the dataset answer instead:\n"+answerFromDataset(question);
+      placeholder.textContent=text;
+    }catch(err){
+      placeholder.textContent="Gemini call failed ("+err.message+"). Dataset answer:\n"+answerFromDataset(question);
+    }
+  } else {
+    addMsg(answerFromDataset(question),"bot");
+  }
+}
+
+/* ============ WIRING ============ */
+function init(){
+  const cities=[...new Set(EVENTS.map(e=>e.city))].sort();
+  $("fCity").innerHTML='<option value="">All locations</option>'+cities.map(c=>`<option>${c}</option>`).join("");
+  $("topicChips").innerHTML=Object.entries(TOPIC_LABEL).map(([k,v])=>
+    `<button class="chip" data-topic="${k}" aria-pressed="false" type="button">${v}</button>`).join("");
+  ["q","fCity","fWhen","fSkill"].forEach(id=>$(id).addEventListener("input",renderDiscover));
+  ["pInterest","pCity","pSkill","pBudget"].forEach(id=>$(id).addEventListener("change",renderAll));
+  $("topicChips").addEventListener("click",e=>{
+    const btn=e.target.closest("[data-topic]"); if(!btn) return;
+    const k=btn.dataset.topic;
+    state.topicFilter.has(k)?state.topicFilter.delete(k):state.topicFilter.add(k);
+    btn.setAttribute("aria-pressed",state.topicFilter.has(k));
+    renderDiscover();
+  });
+  document.body.addEventListener("click",e=>{
+    const reg=e.target.closest("[data-register]"), can=e.target.closest("[data-cancel]"), det=e.target.closest("[data-detail]");
+    if(reg){ const r=register(reg.dataset.register); toast(r.msg); if($("detailDialog").open) $("detailDialog").close(); }
+    if(can){ const r=cancel(can.dataset.cancel); toast(r.msg); if($("detailDialog").open) $("detailDialog").close(); }
+    if(det) openDetail(det.dataset.detail);
+  });
+  const suggestions=["Free AI events","What is on this weekend?","Recommend something for me","Events in Bengaluru","My plan"];
+  $("suggestRow").innerHTML=suggestions.map(s=>`<button class="chip" data-ask="${s}" type="button">${s}</button>`).join("");
+  $("suggestRow").addEventListener("click",e=>{
+    const b=e.target.closest("[data-ask]"); if(b) askAssistant(b.dataset.ask);
+  });
+  $("chatSend").addEventListener("click",()=>{
+    const v=$("chatInput").value.trim(); if(!v) return;
+    $("chatInput").value=""; askAssistant(v);
+  });
+  $("chatInput").addEventListener("keydown",e=>{ if(e.key==="Enter") $("chatSend").click(); });
+  $("geminiKey").addEventListener("input",()=>{
+    $("keyState").textContent=$("geminiKey").value.trim()
+      ? "Key set for this page only — answers will use Gemini, grounded in the catalogue."
+      : "No key: answers use built-in dataset retrieval.";
+  });
+  renderStats(); renderTimeline(); renderAll();
+  addMsg("Hi! I track "+EVENTS.length+" upcoming tech events. Ask me for free AI events, weekend plans, or say “register me for DevFest”.","bot");
+}
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>

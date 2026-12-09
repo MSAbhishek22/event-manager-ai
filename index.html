@@ -168,11 +168,11 @@ h1 .hl{background:linear-gradient(92deg,#ff5a3c,#ffb03a 55%,#ffe29a);-webkit-bac
 .tl-date{color:var(--accent)}.tl-dot{background:var(--coral);box-shadow:0 0 0 5px rgba(255,90,60,.18),0 0 18px rgba(255,90,60,.8)}
 .top-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 4px}
 @media(max-width:860px){.top-strip{grid-template-columns:1fr}}
-.top-card{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;border:1px solid rgba(255,176,58,.45);background:linear-gradient(135deg,rgba(255,90,60,.28),rgba(88,60,255,.28) 58%,rgba(255,255,255,.05));backdrop-filter:blur(14px);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.top-card{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:start;border-radius:18px;padding:16px 18px;border:1px solid rgba(255,176,58,.45);background:linear-gradient(135deg,rgba(255,90,60,.28),rgba(88,60,255,.28) 58%,rgba(255,255,255,.05));backdrop-filter:blur(14px);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
 .top-card:hover{transform:translateY(-2px)} .top-card{transition:transform .18s,box-shadow .18s}.top-card:hover{box-shadow:0 18px 44px rgba(255,106,60,.28)}
-.top-card small{font-family:"JetBrains Mono";letter-spacing:.16em;text-transform:uppercase;color:#ffd9a8;font-weight:700}
-.top-card b{display:block;font-family:"Space Grotesk";font-size:1.12rem;line-height:1.2;margin:6px 0}
-.top-card span{color:#e8e2ff;font-size:.9rem}.top-score{position:absolute;right:14px;top:12px;font-family:"Space Grotesk";font-size:1.55rem;font-weight:700;color:#fff;text-shadow:0 0 22px rgba(255,176,58,.9)}
+.top-card small{grid-column:1;min-width:0;font-family:"JetBrains Mono";letter-spacing:.12em;line-height:1.45;text-transform:uppercase;color:#ffd9a8;font-weight:700;overflow-wrap:break-word}
+.top-card b{grid-column:1/-1;display:block;font-family:"Space Grotesk";font-size:1.12rem;line-height:1.2;margin:6px 0}
+.top-card span{color:#e8e2ff;font-size:.9rem}.top-card>span:last-child{grid-column:1/-1}.top-score{grid-column:2;grid-row:1;white-space:nowrap;line-height:1;font-family:"Space Grotesk";font-size:1.55rem;font-weight:700;color:#fff;text-shadow:0 0 22px rgba(255,176,58,.9)}
 .landscape{padding:24px;border-radius:26px}
 .canvas-wrap{border-color:rgba(168,150,255,.4);border-radius:20px;background:radial-gradient(700px 340px at 70% 0%,rgba(255,90,60,.24),transparent 60%),radial-gradient(800px 420px at 20% 100%,rgba(88,60,255,.34),transparent 62%),linear-gradient(180deg,#120d33,#070614);box-shadow:inset 0 0 80px rgba(88,60,255,.28)}
 #landscapeCanvas{height:420px}@media(max-width:640px){#landscapeCanvas{height:300px}}

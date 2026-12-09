@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Event Manager AI — Find, plan and never miss a tech event</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
 <meta name="description" content="An AI-powered event manager assistant for tech communities: discover events, get explained recommendations, register, and plan your attendance.">
 <style>
 :root{
@@ -135,6 +136,58 @@ dialog .meta{margin-bottom:12px}
 .legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:.82rem;font-weight:600}
 .legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== PREMIUM PASS: electric night-city event radar ===== */
+:root{--bg:#070614;--bg2:#0d0b24;--card:rgba(22,18,52,.72);--card2:rgba(34,26,78,.78);--ink:#fff7ea;--muted:#c9c2e8;--line:rgba(168,150,255,.28);--accent:#ffb03a;--coral:#ff5a3c;--accent2:#2ee6c8;--accent3:#ff5d8f;--radius:20px}
+body{font-family:Inter,system-ui,sans-serif;background:
+ radial-gradient(900px 520px at 88% -8%,rgba(255,90,60,.34),transparent 58%),
+ radial-gradient(1000px 640px at 8% 8%,rgba(88,60,255,.42),transparent 60%),
+ radial-gradient(700px 500px at 55% 42%,rgba(255,176,58,.13),transparent 62%),
+ linear-gradient(180deg,#0a0722 0%,#070614 46%,#05040f 100%);color:var(--ink);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:72px 72px;mask-image:radial-gradient(80% 55% at 50% 0%,#000,transparent)}
+header,main,footer{position:relative;z-index:1}
+header{background:rgba(7,6,20,.72);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line)}
+.wrap{max-width:1240px}
+.logo{font-family:"Space Grotesk",Inter,sans-serif;font-size:1.3rem;letter-spacing:-.02em}
+.logo span{background:linear-gradient(90deg,var(--coral),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill,.chip{background:rgba(255,255,255,.06);border-color:var(--line);backdrop-filter:blur(10px)}
+.hero{padding:44px 0 22px;gap:28px}
+.kicker{color:var(--accent);font-family:"JetBrains Mono",monospace;letter-spacing:.22em}
+h1,h2,.card h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.035em}
+h1{font-size:clamp(2.7rem,6vw,5.1rem);line-height:.96;font-weight:700}
+h1 .hl{background:linear-gradient(92deg,#ff5a3c,#ffb03a 55%,#ffe29a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,122,60,.35))}
+.lede{color:#ddd6f5;font-size:1.13rem}
+.btn{border-radius:999px;font-family:"Space Grotesk",sans-serif}
+.btn-primary{background:linear-gradient(92deg,var(--coral),var(--accent));color:#1c0d00;box-shadow:0 12px 36px rgba(255,106,60,.42),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn-ghost{background:rgba(255,255,255,.06);backdrop-filter:blur(10px)}
+.stats{gap:14px}.stat{background:rgba(255,255,255,.055);border:1px solid var(--line);border-radius:16px;padding:12px 16px;backdrop-filter:blur(12px)}
+.stat b{font-family:"Space Grotesk";color:#fff}.stat span{color:var(--muted)}
+.timeline,.landscape,.controls,.profile .box,.card,.plan-item,.chat-shell,.empty{background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.03) 42%,rgba(20,14,54,.72));border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(16px) saturate(1.25)}
+.timeline h3,.landscape h3{color:#ffd9a8;font-family:"JetBrains Mono",monospace}
+.tl-date{color:var(--accent)}.tl-dot{background:var(--coral);box-shadow:0 0 0 5px rgba(255,90,60,.18),0 0 18px rgba(255,90,60,.8)}
+.top-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0 4px}
+@media(max-width:860px){.top-strip{grid-template-columns:1fr}}
+.top-card{position:relative;overflow:hidden;border-radius:18px;padding:16px 18px;border:1px solid rgba(255,176,58,.45);background:linear-gradient(135deg,rgba(255,90,60,.28),rgba(88,60,255,.28) 58%,rgba(255,255,255,.05));backdrop-filter:blur(14px);cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.top-card:hover{transform:translateY(-2px)} .top-card{transition:transform .18s,box-shadow .18s}.top-card:hover{box-shadow:0 18px 44px rgba(255,106,60,.28)}
+.top-card small{font-family:"JetBrains Mono";letter-spacing:.16em;text-transform:uppercase;color:#ffd9a8;font-weight:700}
+.top-card b{display:block;font-family:"Space Grotesk";font-size:1.12rem;line-height:1.2;margin:6px 0}
+.top-card span{color:#e8e2ff;font-size:.9rem}.top-score{position:absolute;right:14px;top:12px;font-family:"Space Grotesk";font-size:1.55rem;font-weight:700;color:#fff;text-shadow:0 0 22px rgba(255,176,58,.9)}
+.landscape{padding:24px;border-radius:26px}
+.canvas-wrap{border-color:rgba(168,150,255,.4);border-radius:20px;background:radial-gradient(700px 340px at 70% 0%,rgba(255,90,60,.24),transparent 60%),radial-gradient(800px 420px at 20% 100%,rgba(88,60,255,.34),transparent 62%),linear-gradient(180deg,#120d33,#070614);box-shadow:inset 0 0 80px rgba(88,60,255,.28)}
+#landscapeCanvas{height:420px}@media(max-width:640px){#landscapeCanvas{height:300px}}
+.axis-y{color:#ffd9a8;font-family:"JetBrains Mono"}.readout{background:rgba(255,90,60,.13);border:1px solid rgba(255,176,58,.5);color:#ffe9c9}
+.controls input,.controls select,.profile select,.chat-row input,.key-row input{background:rgba(7,6,20,.72);border-color:var(--line);color:var(--ink)}
+.chip[aria-pressed="true"]{background:linear-gradient(92deg,var(--coral),var(--accent));color:#1c0d00}
+.card{transition:transform .18s,border-color .18s,box-shadow .18s}.card:hover{transform:translateY(-4px);border-color:rgba(255,176,58,.65);box-shadow:0 28px 64px rgba(0,0,0,.45),0 0 0 1px rgba(255,176,58,.12)}
+.tag{background:rgba(46,230,200,.13);color:#8ff5df;border-color:rgba(46,230,200,.4)}
+.score .fill{background:linear-gradient(90deg,var(--coral),var(--accent),#ffe29a);box-shadow:0 0 16px rgba(255,176,58,.65)}
+.why{background:rgba(255,176,58,.1);border-color:rgba(255,176,58,.5);color:#ffe9c9}
+.btn-reg{background:linear-gradient(92deg,#17c9a7,#2ee6c8);color:#03251f}
+.msg.me{background:linear-gradient(92deg,var(--coral),var(--accent));color:#1c0d00}
+dialog{background:linear-gradient(155deg,#241a5e,#0d0b24);border-color:var(--line);border-radius:24px;box-shadow:0 40px 100px rgba(0,0,0,.6)}
+h2{font-size:2rem}.sub{color:#d8d1f2}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -174,6 +227,7 @@ dialog .meta{margin-bottom:12px}
     </aside>
   </div>
 
+  <div class="top-strip" id="topStrip" aria-label="Top matches for your profile"></div>
   <!-- 3D EVENT LANDSCAPE: real catalogue data -->
   <section id="landscape" style="padding-top:6px">
     <div class="landscape">
@@ -444,6 +498,7 @@ function renderReco(){
   const top=[...EVENTS].map(ev=>({ev,s:scoreEvent(ev,p).score}))
     .sort((a,b)=>b.s-a.s || a.ev.date.localeCompare(b.ev.date)).slice(0,6);
   $("recoGrid").innerHTML=top.map(({ev})=>cardHTML(ev,p)).join("");
+  const strip=$("topStrip"); if(strip) strip.innerHTML=top.slice(0,3).map(({ev,s},i)=>`<button class="top-card" data-detail="${ev.id}" type="button"><small>Top match #${i+1} · ${fmtDate(ev.date)}</small><span class="top-score">${s}%</span><b>${ev.name}</b><span>${ev.city} · ${costLabel(ev.cost)} · ${state.seats[ev.id]} seats left</span></button>`).join("");
 }
 function renderPlan(){
   const mine=EVENTS.filter(e=>state.registered.has(e.id)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -636,8 +691,8 @@ const readout = document.getElementById("landscapeReadout");
 const legendEl = document.getElementById("landscapeLegend");
 const canvas = document.getElementById("landscapeCanvas");
 const api = globalThis.__emai;
-const TOPIC_COLORS = {ai:0xffb020, web:0x38e1c6, data:0x7c9aff, cloud:0x4dc3ff,
-  security:0xff6b6b, mobile:0xb78bff, design:0xff5d8f, opensource:0x3ddc84};
+const TOPIC_COLORS = {ai:0xffb03a, web:0x2ee6c8, data:0x8f7bff, cloud:0x4dc3ff,
+  security:0xff5a3c, mobile:0xc39bff, design:0xff5d8f, opensource:0x51e88f};
 const TOPIC_ORDER = Object.keys(TOPIC_COLORS);
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -651,16 +706,16 @@ try {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x0d1430, 30, 60);
+  scene.fog = new THREE.FogExp2(0x0a0722, 0.016); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.25;
   const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 100);
-  camera.position.set(0, 15, 25);
+  camera.position.set(0, 12.5, 21.5);
   camera.lookAt(0, 2.2, 0);
-  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  scene.add(new THREE.AmbientLight(0xbdb2ff, 0.85)); const coralGlow=new THREE.PointLight(0xff5a3c,90,42); coralGlow.position.set(9,7,7); scene.add(coralGlow); const amberGlow=new THREE.PointLight(0xffb03a,55,36); amberGlow.position.set(-10,6,6); scene.add(amberGlow);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
   sun.position.set(8, 18, 10);
   scene.add(sun);
-  const grid = new THREE.GridHelper(26, 26, 0x38e1c6, 0x2a3766);
-  grid.material.transparent = true; grid.material.opacity = 0.35;
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(27,15),new THREE.MeshStandardMaterial({color:0x1a1448,roughness:.18,metalness:.7,transparent:true,opacity:.62})); floor.rotation.x=-Math.PI/2; floor.position.y=-.03; scene.add(floor); const grid = new THREE.GridHelper(26, 26, 0xffb03a, 0x4a3a9e);
+  grid.material.transparent = true; grid.material.opacity = 0.5;
   grid.position.y = -0.01;
   scene.add(grid);
 
@@ -674,10 +729,12 @@ try {
     const group = new THREE.Group();
     const mat = new THREE.MeshStandardMaterial({color: TOPIC_COLORS[ev.topics[0]],
       roughness: 0.35, metalness: 0.1, transparent: true, opacity: 0.95,
-      emissive: TOPIC_COLORS[ev.topics[0]], emissiveIntensity: 0.12});
+      emissive: TOPIC_COLORS[ev.topics[0]], emissiveIntensity: 0.38});
     const bar = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
     bar.userData.eventId = ev.id;
     group.add(bar);
+    const reflection = new THREE.Mesh(bar.geometry, new THREE.MeshBasicMaterial({color:TOPIC_COLORS[ev.topics[0]],transparent:true,opacity:.16,depthWrite:false}));
+    group.add(reflection);
     let outline = null;
     if (ev.cost > 0) {
       outline = new THREE.LineSegments(new THREE.EdgesGeometry(bar.geometry),
@@ -690,9 +747,11 @@ try {
     group.add(cap);
     group.position.set(xFor(ev), 0, zFor(ev));
     scene.add(group);
-    bars.set(ev.id, {ev, group, bar, mat, outline, cap, height: 0.3, target: 0.3, ghost: false});
+    bars.set(ev.id, {ev, group, bar, mat, outline, cap, reflection, height: 0.3, target: 0.3, ghost: false});
   }
 
+  function textSprite(text){ const c=document.createElement("canvas"); c.width=256;c.height=64; const x=c.getContext("2d"); x.font="700 30px Inter, sans-serif"; x.textAlign="center"; x.fillStyle="#ffe9c9"; x.shadowColor="rgba(255,176,58,.9)"; x.shadowBlur=12; x.fillText(text,128,42); const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false})); sp.scale.set(3.2,.8,1); return sp; }
+  [["12 Dec",-11.5],["27 Dec",-3.8],["11 Jan",3.8],["24 Jan",11.5]].forEach(([t,x])=>{ const sp=textSprite(t); sp.position.set(x,.35,7.4); scene.add(sp); });
   let hovered = null;
   function describe(b) {
     const p = api.profile();
@@ -725,6 +784,7 @@ try {
     b.height = h;
     b.bar.scale.set(b.foot || 0.8, h, b.foot || 0.8);
     b.bar.position.y = h / 2;
+    if(b.reflection){ b.reflection.scale.set(b.foot||0.8,h*.55,b.foot||0.8); b.reflection.position.y=-h*.275; b.reflection.material.opacity=b.ghost?.03:.16; }
     if (b.outline) { b.outline.scale.copy(b.bar.scale); b.outline.position.y = h / 2; }
     b.cap.scale.set(b.foot || 0.8, 1, b.foot || 0.8);
     b.cap.position.y = h + 0.1;
@@ -751,14 +811,14 @@ try {
   }
   canvas.addEventListener("pointermove", event => {
     const b = pick(event);
-    if (hovered && hovered !== b) hovered.mat.emissiveIntensity = 0.12;
+    if (hovered && hovered !== b) hovered.mat.emissiveIntensity = 0.38;
     hovered = b;
     canvas.style.cursor = b ? "pointer" : "default";
-    if (b) { b.mat.emissiveIntensity = 0.65; describe(b); }
+    if (b) { b.mat.emissiveIntensity = 1.15; describe(b); }
     if (reducedMotion) renderFrame(0);
   });
   canvas.addEventListener("pointerleave", () => {
-    if (hovered) hovered.mat.emissiveIntensity = 0.12;
+    if (hovered) hovered.mat.emissiveIntensity = 0.38;
     hovered = null;
     if (reducedMotion) renderFrame(0);
   });

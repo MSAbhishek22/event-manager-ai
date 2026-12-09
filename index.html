@@ -121,6 +121,19 @@ dialog h3{font-size:1.3rem;margin-bottom:10px}
 dialog .meta{margin-bottom:12px}
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent2);color:#04231d;font-weight:800;padding:13px 22px;border-radius:12px;transition:transform .25s;z-index:99;box-shadow:0 12px 32px rgba(0,0,0,.4)}
 .toast.show{transform:translateX(-50%) translateY(0)}
+/* 3D event landscape */
+.landscape{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.landscape-head{display:flex;justify-content:space-between;gap:16px;align-items:start;flex-wrap:wrap}
+.landscape h3{font-size:.95rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.landscape .axis-note{color:var(--muted);font-size:.88rem}
+.canvas-wrap{position:relative;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1430}
+#landscapeCanvas{display:block;width:100%;height:360px;cursor:pointer}
+@media(max-width:640px){#landscapeCanvas{height:280px}}
+.axis-y{position:absolute;top:10px;left:12px;color:var(--muted);font-size:.78rem;font-weight:700;letter-spacing:.6px;pointer-events:none}
+.axis-x{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;font-weight:700;padding:8px 2px 0}
+.readout{margin-top:12px;background:rgba(255,176,32,.08);border:1px dashed rgba(255,176,32,.45);border-radius:12px;padding:10px 14px;font-size:.92rem;color:#ffe1a8;min-height:46px}
+.legend{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:.82rem;font-weight:600}
+.legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -160,6 +173,26 @@ dialog .meta{margin-bottom:12px}
       <div id="timeline"></div>
     </aside>
   </div>
+
+  <!-- 3D EVENT LANDSCAPE: real catalogue data -->
+  <section id="landscape" style="padding-top:6px">
+    <div class="landscape">
+      <div class="landscape-head">
+        <div>
+          <h3>Event landscape</h3>
+          <p class="axis-note">Every bar is a real catalogue event. Left → right is the date, bar height is your match score, footprint grows with seats left. Change your profile or filters and the landscape rebuilds.</p>
+        </div>
+        <span class="pill">Hover a bar · click for details</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="landscapeCanvas" role="img" aria-label="3D landscape of events by date and match score"></canvas>
+        <span class="axis-y">▲ match score</span>
+      </div>
+      <div class="axis-x"><span>12 Dec</span><span>27 Dec</span><span>11 Jan</span><span>24 Jan →</span></div>
+      <p class="readout" id="landscapeReadout">Loading the landscape…</p>
+      <div class="legend" id="landscapeLegend"></div>
+    </div>
+  </section>
 
   <!-- PROFILE -->
   <section id="profile">
@@ -404,6 +437,7 @@ function renderDiscover(){
   $("eventGrid").innerHTML=list.map(ev=>cardHTML(ev,p)).join("");
   $("noResults").hidden=list.length>0;
   $("resultCount").textContent=list.length+" of "+EVENTS.length+" events shown, sorted by date.";
+  if(globalThis.__emai3dUpdate) globalThis.__emai3dUpdate();
 }
 function renderReco(){
   const p=profile();
@@ -587,6 +621,189 @@ function init(){
   addMsg("Hi! I track "+EVENTS.length+" upcoming tech events. Ask me for free AI events, weekend plans, or say “register me for DevFest”.","bot");
 }
 document.addEventListener("DOMContentLoaded",init);
+/* API for the 3D landscape module below */
+globalThis.__emai = {EVENTS, TOPIC_LABEL, state, profile, scoreEvent, filteredEvents, openDetail, fmtDate, costLabel, LEVEL_LABEL};
+</script>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}
+</script>
+<script type="module">
+/* ===== 3D EVENT LANDSCAPE (Three.js r160) =====
+   Data-bound, not decoration: x = event date, bar height = live match score,
+   colour = primary topic, pink outline = paid, footprint = seats left,
+   white cap = you are registered, ghosted = filtered out right now. */
+const readout = document.getElementById("landscapeReadout");
+const legendEl = document.getElementById("landscapeLegend");
+const canvas = document.getElementById("landscapeCanvas");
+const api = globalThis.__emai;
+const TOPIC_COLORS = {ai:0xffb020, web:0x38e1c6, data:0x7c9aff, cloud:0x4dc3ff,
+  security:0xff6b6b, mobile:0xb78bff, design:0xff5d8f, opensource:0x3ddc84};
+const TOPIC_ORDER = Object.keys(TOPIC_COLORS);
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+legendEl.innerHTML = TOPIC_ORDER.map(k =>
+  `<span><span class="sw" style="background:#${TOPIC_COLORS[k].toString(16).padStart(6,"0")}"></span>${api.TOPIC_LABEL[k]}</span>`
+).join("") + `<span><span class="sw" style="background:transparent;border:2px solid #ff5d8f"></span>Paid (outline)</span>
+<span><span class="sw" style="background:#ffffff"></span>Registered (white cap)</span>`;
+
+try {
+  const THREE = await import("three");
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x0d1430, 30, 60);
+  const camera = new THREE.PerspectiveCamera(45, 2, 0.1, 100);
+  camera.position.set(0, 15, 25);
+  camera.lookAt(0, 2.2, 0);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(8, 18, 10);
+  scene.add(sun);
+  const grid = new THREE.GridHelper(26, 26, 0x38e1c6, 0x2a3766);
+  grid.material.transparent = true; grid.material.opacity = 0.35;
+  grid.position.y = -0.01;
+  scene.add(grid);
+
+  const dates = api.EVENTS.map(e => +new Date(e.date + "T00:00:00"));
+  const t0 = Math.min(...dates), t1 = Math.max(...dates);
+  const xFor = ev => -11.5 + 23 * ((+new Date(ev.date + "T00:00:00") - t0) / (t1 - t0));
+  const zFor = ev => (TOPIC_ORDER.indexOf(ev.topics[0]) - 3.5) * 1.55;
+
+  const bars = new Map();
+  for (const ev of api.EVENTS) {
+    const group = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({color: TOPIC_COLORS[ev.topics[0]],
+      roughness: 0.35, metalness: 0.1, transparent: true, opacity: 0.95,
+      emissive: TOPIC_COLORS[ev.topics[0]], emissiveIntensity: 0.12});
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+    bar.userData.eventId = ev.id;
+    group.add(bar);
+    let outline = null;
+    if (ev.cost > 0) {
+      outline = new THREE.LineSegments(new THREE.EdgesGeometry(bar.geometry),
+        new THREE.LineBasicMaterial({color: 0xff5d8f, transparent: true, opacity: 0.95}));
+      group.add(outline);
+    }
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.16, 1.06),
+      new THREE.MeshStandardMaterial({color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.35}));
+    cap.visible = false;
+    group.add(cap);
+    group.position.set(xFor(ev), 0, zFor(ev));
+    scene.add(group);
+    bars.set(ev.id, {ev, group, bar, mat, outline, cap, height: 0.3, target: 0.3, ghost: false});
+  }
+
+  let hovered = null;
+  function describe(b) {
+    const p = api.profile();
+    const {score} = api.scoreEvent(b.ev, p);
+    readout.textContent = `${b.ev.name} — ${api.fmtDate(b.ev.date)}, ${b.ev.city} · ${score}% match · ` +
+      `${api.costLabel(b.ev.cost)} · ${api.state.seats[b.ev.id]} seats left` +
+      (api.state.registered.has(b.ev.id) ? " · you are registered ✓" : "") +
+      (b.ghost ? " · filtered out by your current filters" : "") + " — click the bar for details.";
+  }
+  function update() {
+    const p = api.profile();
+    const visible = new Set(api.filteredEvents().map(e => e.id));
+    let best = null;
+    for (const b of bars.values()) {
+      const {score} = api.scoreEvent(b.ev, p);
+      b.ghost = !visible.has(b.ev.id);
+      b.target = b.ghost ? 0.35 : 0.4 + (score / 100) * 7.2;
+      const foot = 0.55 + Math.sqrt(api.state.seats[b.ev.id]) / Math.sqrt(1000) * 0.8;
+      b.foot = foot;
+      b.mat.opacity = b.ghost ? 0.13 : 0.95;
+      if (b.outline) b.outline.material.opacity = b.ghost ? 0.15 : 0.95;
+      b.cap.visible = api.state.registered.has(b.ev.id) && !b.ghost;
+      if (!b.ghost && (!best || score > best.score)) best = {b, score};
+      if (reducedMotion) layout(b, b.target);
+    }
+    if (!hovered && best) describe(best.b);
+    if (reducedMotion) renderFrame(0);
+  }
+  function layout(b, h) {
+    b.height = h;
+    b.bar.scale.set(b.foot || 0.8, h, b.foot || 0.8);
+    b.bar.position.y = h / 2;
+    if (b.outline) { b.outline.scale.copy(b.bar.scale); b.outline.position.y = h / 2; }
+    b.cap.scale.set(b.foot || 0.8, 1, b.foot || 0.8);
+    b.cap.position.y = h + 0.1;
+  }
+  function resize() {
+    /* buffer sized from the canvas element itself */
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(() => { resize(); if (reducedMotion) renderFrame(0); }).observe(canvas);
+  resize();
+
+  const ray = new THREE.Raycaster(), pointer = new THREE.Vector2();
+  function pick(event) {
+    const r = canvas.getBoundingClientRect();
+    pointer.x = ((event.clientX - r.left) / r.width) * 2 - 1;
+    pointer.y = -((event.clientY - r.top) / r.height) * 2 + 1;
+    ray.setFromCamera(pointer, camera);
+    const hit = ray.intersectObjects([...bars.values()].map(b => b.bar), false)[0];
+    return hit ? bars.get(hit.object.userData.eventId) : null;
+  }
+  canvas.addEventListener("pointermove", event => {
+    const b = pick(event);
+    if (hovered && hovered !== b) hovered.mat.emissiveIntensity = 0.12;
+    hovered = b;
+    canvas.style.cursor = b ? "pointer" : "default";
+    if (b) { b.mat.emissiveIntensity = 0.65; describe(b); }
+    if (reducedMotion) renderFrame(0);
+  });
+  canvas.addEventListener("pointerleave", () => {
+    if (hovered) hovered.mat.emissiveIntensity = 0.12;
+    hovered = null;
+    if (reducedMotion) renderFrame(0);
+  });
+  canvas.addEventListener("click", event => {
+    const b = pick(event);
+    if (b) api.openDetail(b.ev.id);
+  });
+
+  let visibleOnScreen = true, raf = null;
+  function renderFrame(t) {
+    let moving = false;
+    for (const b of bars.values()) {
+      const next = b.height + (b.target - b.height) * 0.12;
+      if (Math.abs(b.target - next) > 0.005) moving = true;
+      layout(b, reducedMotion ? b.target : next);
+    }
+    if (!reducedMotion) {
+      camera.position.x = Math.sin(t * 0.00018) * 2.4;
+      camera.lookAt(0, 2.2, 0);
+    }
+    renderer.render(scene, camera);
+    return moving;
+  }
+  function loop(t) {
+    raf = null;
+    if (!visibleOnScreen || document.hidden) return;
+    renderFrame(t);
+    raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!reducedMotion && raf === null && visibleOnScreen && !document.hidden) raf = requestAnimationFrame(loop); }
+  new IntersectionObserver(entries => {
+    visibleOnScreen = entries[0].isIntersecting;
+    if (visibleOnScreen) kick();
+    else if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+  }, {threshold: 0.05}).observe(canvas);
+  document.addEventListener("visibilitychange", kick);
+
+  globalThis.__emai3dUpdate = () => { update(); kick(); };
+  update();
+  kick();
+  if (reducedMotion) renderFrame(0);
+} catch (err) {
+  readout.textContent = "The 3D landscape could not load (Three.js CDN or WebGL unavailable). " +
+    "Everything else on this page still works — recommendations below carry the same scores.";
+}
 </script>
 </body>
 </html>

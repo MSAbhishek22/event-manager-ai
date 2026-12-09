@@ -1,6 +1,6 @@
 import {readFileSync} from 'fs';
 const html = readFileSync('index.html','utf8');
-const script = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 globalThis.localStorage = { _:{}, getItem(k){return this._[k]||null}, setItem(k,v){this._[k]=v} };
 const els = {pInterest:{value:'ai'},pCity:{value:'Delhi NCR'},pSkill:{value:'intermediate'},pBudget:{value:'free'}};
 globalThis.document = { getElementById:id=>els[id]||{value:'',innerHTML:'',textContent:'',hidden:false,classList:{add(){},remove(){}},addEventListener(){},appendChild(){},querySelector(){return null}}, addEventListener(){}, body:{addEventListener(){}} };
